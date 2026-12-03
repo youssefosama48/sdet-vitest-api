@@ -1,0 +1,20 @@
+{
+  "name": "sdet-vitest-api",
+  "version": "1.0.0",
+  "description": "API regression suite for the DummyJSON Products API (Ticket SDET-INT-005)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:api": "vitest run tests/product.api.test.ts",
+    "test:unit": "vitest run tests/productClient.unit.test.ts",
+    "test:async": "vitest run tests/asyncOperations.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
