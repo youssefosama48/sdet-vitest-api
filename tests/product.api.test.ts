@@ -25,8 +25,15 @@ describe("Product API (real HTTP)", () => {
   });
 
   it("API-002: retrieves an existing product", async () => {
-    // Ask the API for a real ID first, so we never assume a product exists.
+    // Get existing products from the list endpoint.
     const [existingId] = await getThreeExistingIds(client);
+
+    const productsResponse = await client.getAllProducts();
+    const expectedProduct = productsResponse.products.find(
+      (product) => product.id === existingId,
+    );
+
+    // Retrieve the same product using its ID.
     const product = await client.getProductById(existingId);
 
     expect(product.id).toBe(existingId);
@@ -37,6 +44,11 @@ describe("Product API (real HTTP)", () => {
     expect(typeof product.category).toBe("string");
     expect(typeof product.description).toBe("string");
     expect(Array.isArray(product.images)).toBe(true);
+
+    // Verify that both endpoints return consistent product data.
+    expect(expectedProduct).toBeDefined();
+    expect(product.title).toBe(expectedProduct?.title);
+    expect(product.price).toBe(expectedProduct?.price);
   });
 
   it("API-003: handles a nonexistent product with a controlled error", async () => {
