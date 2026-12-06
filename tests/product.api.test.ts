@@ -19,6 +19,9 @@ describe("Product API (real HTTP)", () => {
     expect(Array.isArray(response.products)).toBe(true);
     expect(response.products.length).toBeGreaterThan(0);
     expect(typeof response.total).toBe("number");
+
+    expect(response.skip).toBe(0);
+    expect(response.limit).toBe(response.products.length);
   });
 
   it("API-002: retrieves an existing product", async () => {
