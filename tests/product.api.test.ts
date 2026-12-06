@@ -69,11 +69,21 @@ describe("Product API (real HTTP)", () => {
 
     expect(response.products.length).toBeGreaterThan(0);
 
-    // The API may search several fields (title, description, tags...),
-    // so we check that the keyword appears somewhere in each product.
+    // Check only the fields that the API is expected to search.
     for (const product of response.products) {
-      const productText = JSON.stringify(product).toLowerCase();
-      expect(productText, `product ${product.id}`).toContain(keyword);
+      const searchableFields = [
+        product.title,
+        product.description,
+        product.category,
+        product.brand,
+        ...product.tags,
+      ];
+
+      const productText = searchableFields.join(" ").toLowerCase();
+
+      expect(productText, `product ${product.id}`).toContain(
+        keyword.toLowerCase(),
+      );
     }
   });
 
@@ -114,11 +124,11 @@ describe("Product API (real HTTP)", () => {
   });
 
   it("API-008: validates product data constraints", async () => {
-    const { products } = await client.getAllProducts();
+    const { products } = await client.getProductsPaginated(0, 0);
     const seenIds = new Set<number>();
 
     for (const product of products) {
-      const label = `product ${product.id}`; // shown in the failure message
+      const label = `product ${product.id}`;
 
       expect(Number.isInteger(product.id), label).toBe(true);
       expect(product.id, label).toBeGreaterThan(0);
