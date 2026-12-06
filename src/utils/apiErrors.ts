@@ -24,3 +24,16 @@ export class NetworkError extends Error {
     this.name = "NetworkError";
   }
 }
+
+// Thrown when the server returns a successful response,
+// but its body contains invalid JSON.
+export class ResponseParseError extends Error {
+  constructor(
+    message: string,
+    public readonly url: string,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options);
+    this.name = "ResponseParseError";
+  }
+}
