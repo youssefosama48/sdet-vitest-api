@@ -1,6 +1,6 @@
 import { config } from "../config";
 import type { Product, ProductsResponse } from "../models/product";
-import { ApiError, NetworkError } from "../utils/apiErrors";
+import { ApiError, NetworkError, ResponseParseError } from "../utils/apiErrors";
 
 export class ProductClient {
   // The base URL can be passed in (handy for tests) or taken from the config.
@@ -37,7 +37,7 @@ export class ProductClient {
     // Step 1: send the request. fetch() only REJECTS when the network fails.
     let response: Response;
     try {
-      response = await fetch(url);
+      response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       throw new NetworkError(
@@ -60,17 +60,32 @@ export class ProductClient {
     }
 
     // Step 3: success. Parse the JSON body and tell TypeScript what shape it has.
-    return (await response.json()) as T;
+
+    try {
+      return (await response.json()) as T;
+    } catch (error) {
+      throw new ResponseParseError(`GET ${url} returned invalid JSON`, url, {
+        cause: error,
+      });
+    }
   }
 
   // Error responses often look like { "message": "..." }. Try to read it,
   // but never let a bad body hide the real HTTP error.
+
   private async readServerMessage(response: Response): Promise<string> {
     try {
-      const body = (await response.json()) as { message?: string };
-      return body.message ?? "";
-    } catch {
-      return "";
+      const text = await response.text();
+
+      try {
+        return (JSON.parse(text) as { message?: string }).message ?? "";
+      } catch {
+        return text.trim().slice(0, 200);
+      }
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+
+      return `Unable to read error response body: ${reason}`;
     }
   }
 }
