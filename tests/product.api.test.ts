@@ -59,6 +59,7 @@ describe("Product API (real HTTP)", () => {
     await expect(promise).rejects.toBeInstanceOf(ApiError);
     await expect(promise).rejects.toMatchObject({ status: 404 });
     await expect(promise).rejects.toThrow(/404/);
+    await expect(promise).rejects.toThrow(String(missingId));
   });
 
   it("API-004: search by an existing keyword returns matching products", async () => {
