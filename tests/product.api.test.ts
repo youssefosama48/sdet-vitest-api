@@ -80,7 +80,7 @@ describe("Product API (real HTTP)", () => {
     const limit = 10;
     const skip = 10;
 
-    const firstPage = await client.getProductsPaginated(limit, 0);
+    const reference = await client.getProductsPaginated(skip + limit, 0);
     const secondPage = await client.getProductsPaginated(limit, skip);
 
     // Metadata echoes what we asked for.
@@ -91,11 +91,10 @@ describe("Product API (real HTTP)", () => {
     const expectedCount = Math.min(limit, secondPage.total - skip);
     expect(secondPage.products).toHaveLength(expectedCount);
 
-    // Page 2 must not repeat anything from page 1.
-    const firstPageIds = firstPage.products.map((p) => p.id);
-    for (const product of secondPage.products) {
-      expect(firstPageIds).not.toContain(product.id);
-    }
+    // Page 2 must contain the correct products.
+    expect(secondPage.products.map((p) => p.id)).toEqual(
+      reference.products.slice(skip).map((p) => p.id),
+    );
   });
 
   it("API-008: validates product data constraints", async () => {
